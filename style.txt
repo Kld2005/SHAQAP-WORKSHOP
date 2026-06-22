@@ -16,8 +16,6 @@ body {
     padding: 20px;
     position: relative;
     overflow-x: hidden;
-    
-    /* تأثير الإضاءة الخلفية السينمائية المتدرجة */
     background-image: 
         radial-gradient(circle at 10% 20%, rgba(122, 88, 191, 0.15) 0%, transparent 40%),
         radial-gradient(circle at 90% 80%, rgba(229, 184, 66, 0.1) 0%, transparent 40%),
@@ -25,7 +23,6 @@ body {
     background-attachment: fixed;
 }
 
-/* إضافة لمسة توهج ناعمة في الخلفية لزيادة الفخامة */
 body::before {
     content: "";
     position: absolute;
@@ -41,7 +38,7 @@ body::before {
 
 .container {
     width: 95%; 
-    max-width: 1400px; /* زيادة مساحة التوسيع الأقصى للجداول والبطاقات لتملأ الشاشة */
+    max-width: 1400px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -56,7 +53,6 @@ body::before {
     display: block;
 }
 
-/* ================= ستايل الصفحة الرئيسية ================= */
 .welcome-screen {
     text-align: center;
     display: flex;
@@ -118,7 +114,6 @@ body::before {
     transform: translateY(-2px);
 }
 
-/* ================= ستايل الجداول ================= */
 .header-section {
     display: flex;
     justify-content: space-between;
@@ -229,7 +224,6 @@ tr:hover { background-color: #141414; }
 .badge-mechanic { color: #ffff33; font-weight: bold; }
 .badge-trainee { color: #aaaaaa; font-style: italic; }
 
-/* ================= لوحة التحكم ================= */
 .login-box {
     background: #111111;
     padding: 40px;
@@ -325,7 +319,6 @@ tr:hover { background-color: #141414; }
     width: 100%;
 }
 
-/* ================= ستايل شاشة الترحيب المؤقتة ================= */
 #splash-screen {
     position: fixed;
     top: 0;

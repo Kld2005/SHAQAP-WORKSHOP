@@ -1,29 +1,60 @@
-// ================= 1. نظام شاشة الترحيب المؤقتة (Splash Screen) =================
-window.addEventListener('DOMContentLoaded', () => {
-    // إجبار تشغيل الصفحة الرئيسية وإخفاء الآخرين فوراً عند أول تشغيل منعا للتداخل
-    switchPage('welcome-page');
+// ================= 1. إعدادات وتوصيل Firebase السحابي =================
+// !!! استبدل القيم المكتوبة بأحرف كبيرة أدناه ببيانات تطبيقك الخاصة من إعدادات مشروع Firebase !!!
+const firebaseConfig = {
+    apiKey: "YOUR_API_KEY", 
+    authDomain: "customs-workshop.firebaseapp.com",
+    databaseURL: "https://customs-workshop-default-rtdb.firebaseio.com", 
+    projectId: "customs-workshop",
+    storageBucket: "customs-workshop.appspot.com",
+    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+    appId: "YOUR_APP_ID"
+};
 
-    setTimeout(() => {
-        const splash = document.getElementById('splash-screen');
-        if (splash) {
-            splash.classList.add('fade-out');
-        }
-    }, 3000); // الشاشة تختفي بعد 3 ثوانٍ تلقائياً
-});
+// تهيئة الخدمة في الموقع
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
 
-// ================= 2. مصفوفات البيانات (فارغة الآن وجاهزة للإضافة) =================
+// مصفوفات البيانات المحلية (تتحدث تلقائياً وفورياً عند القراءة من السحابة)
 let products = [];
 let staff = [];
 
 const ADMIN_PASSWORD = "123"; 
 let isAdminLoggedIn = false;
 
-// ================= 3. نظام التنقل والتحكم الكامل بالصفحات =================
+// مزامنة المنتجات والخدمات من Firebase مباشرة في الوقت الفعلي للجميع
+database.ref('products').on('value', (snapshot) => {
+    const data = snapshot.val();
+    products = data ? Object.values(data) : [];
+    
+    renderPricesTable();
+    calculateTotals();
+    renderAdminProductsTable();
+});
+
+// مزامنة طاقم الموظفين من Firebase مباشرة في الوقت الفعلي للجميع
+database.ref('staff').on('value', (snapshot) => {
+    const data = snapshot.val();
+    staff = data ? Object.values(data) : [];
+    
+    renderStaffCards();
+    renderAdminStaffTable();
+});
+
+// ================= 2. نظام شاشة الترحيب المؤقتة (Splash Screen) =================
+window.addEventListener('DOMContentLoaded', () => {
+    switchPage('welcome-page');
+    setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) splash.classList.add('fade-out');
+    }, 3000);
+});
+
+// ================= 3. نظام التنقل والتحكم بالصفحات =================
 function switchPage(pageId) {
     const pages = document.querySelectorAll('.page');
     pages.forEach(page => {
         page.classList.remove('active');
-        page.style.display = 'none'; // لمنع ظهور الصفحات تحت بعضها
+        page.style.display = 'none';
     });
 
     const targetPage = document.getElementById(pageId);
@@ -35,16 +66,6 @@ function switchPage(pageId) {
             targetPage.style.display = 'block';
         }
     }
-
-    // تحديث المحتوى بناءً على الصفحة المختارة
-    if (pageId === 'prices-page') {
-        renderPricesTable();
-        calculateTotals();
-    } else if (pageId === 'staff-page') {
-        renderStaffCards();
-    } else if (pageId === 'admin-auth-page') {
-        checkAdminDashboardStatus();
-    }
 }
 
 // ================= 4. رندرة وحساب جداول الأسعار والخدمات =================
@@ -53,7 +74,6 @@ function renderPricesTable() {
     const cosmBody = document.getElementById('cosm-table-body');
     
     if (!perfBody || !cosmBody) return;
-
     perfBody.innerHTML = '';
     cosmBody.innerHTML = '';
 
@@ -64,8 +84,8 @@ function renderPricesTable() {
         const row = `
             <tr>
                 <td>${p.name}</td>
-                <td class="price-military txt-left">${p.military.toLocaleString()}</td>
-                <td class="price-civilian txt-left">${p.civilian.toLocaleString()}</td>
+                <td class="price-military txt-left">${Number(p.military).toLocaleString()}</td>
+                <td class="price-civilian txt-left">${Number(p.civilian).toLocaleString()}</td>
             </tr>
         `;
 
@@ -103,8 +123,8 @@ function calculateTotals() {
 function renderStaffCards() {
     const container = document.getElementById('staff-categories-container');
     if (!container) return;
-
     container.innerHTML = '';
+
     const rankOrder = ["Owner", "Co Owner", "General Manager", "Supervisor", "Mechanic", "Trainee"];
     
     rankOrder.forEach(rank => {
@@ -191,7 +211,7 @@ function logoutAdmin() {
     switchPage('welcome-page');
 }
 
-// ================= 7. لوحة التحكم - إدارة المنتجات =================
+// ================= 7. لوحة التحكم - إدارة وحفظ المنتجات سحابياً =================
 function renderAdminProductsTable() {
     const tbody = document.getElementById('admin-products-table');
     if (!tbody) return;
@@ -216,8 +236,8 @@ function renderAdminProductsTable() {
 function handleProductSubmit() {
     const idField = document.getElementById('edit-product-id').value;
     const name = document.getElementById('new-pname').value;
-    const military = document.getElementById('new-pmilitary').value;
-    const civilian = document.getElementById('new-pcivilian').value;
+    const military = Number(document.getElementById('new-pmilitary').value);
+    const civilian = Number(document.getElementById('new-pcivilian').value);
     const category = document.getElementById('new-pcategory').value;
 
     if (!name || !military || !civilian) {
@@ -225,23 +245,24 @@ function handleProductSubmit() {
         return;
     }
 
-    if (idField) {
-        const p = products.find(prod => prod.id == idField);
-        if (p) {
-            p.name = name;
-            p.military = Number(military);
-            p.civilian = Number(civilian);
-            p.category = category;
-        }
-    } else {
-        const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
-        products.push({ id: newId, name, military: Number(military), civilian: Number(civilian), category });
+    let targetId = idField;
+    if (!targetId) {
+        targetId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
     }
 
-    resetProductForm();
-    renderAdminProductsTable();
+    // الرفع والمزامنة المباشرة مع Firebase Realtime Database
+    database.ref('products/' + targetId).set({
+        id: Number(targetId),
+        name: name,
+        military: military,
+        civilian: civilian,
+        category: category
+    }).then(() => {
+        resetProductForm();
+    });
 }
 
+// تعديل جلب بيانات القطعة تمهيداً للتحديث
 function editProduct(id) {
     const p = products.find(prod => prod.id == id);
     if (!p) return;
@@ -254,10 +275,10 @@ function editProduct(id) {
     document.getElementById('product-form-title').innerText = "تعديل الخدمة الحالية";
 }
 
+// الحذف السحابي الفوري
 function deleteProduct(id) {
     if (confirm("هل أنت متأكد من حذف هذه الخدمة/القطعة؟")) {
-        products = products.filter(p => p.id !== id);
-        renderAdminProductsTable();
+        database.ref('products/' + id).remove();
     }
 }
 
@@ -269,7 +290,7 @@ function resetProductForm() {
     document.getElementById('product-form-title').innerText = "إضافة خدمة أو قطعة جديدة";
 }
 
-// ================= 8. لوحة التحكم - إدارة الموظفين =================
+// ================= 8. لوحة التحكم - إدارة وحفظ الموظفين سحابياً =================
 function renderAdminStaffTable() {
     const tbody = document.getElementById('admin-staff-table');
     if (!tbody) return;
@@ -303,21 +324,21 @@ function handleStaffSubmit() {
         return;
     }
 
-    if (idField) {
-        const s = staff.find(st => st.id == idField);
-        if (s) {
-            s.name = name;
-            s.gameId = gameId;
-            s.phone = phone;
-            s.rank = rank;
-        }
-    } else {
-        const newId = staff.length > 0 ? Math.max(...staff.map(s => s.id)) + 1 : 1;
-        staff.push({ id: newId, name, gameId, phone, rank });
+    let targetId = idField;
+    if (!targetId) {
+        targetId = staff.length > 0 ? Math.max(...staff.map(s => s.id)) + 1 : 1;
     }
 
-    resetStaffForm();
-    renderAdminStaffTable();
+    // الرفع والمزامنة السحابية الفورية للموظفين
+    database.ref('staff/' + targetId).set({
+        id: Number(targetId),
+        name: name,
+        gameId: gameId,
+        phone: phone,
+        rank: rank
+    }).then(() => {
+        resetStaffForm();
+    });
 }
 
 function editStaff(id) {
@@ -334,8 +355,7 @@ function editStaff(id) {
 
 function deleteStaff(id) {
     if (confirm("هل أنت متأكد من فصل أو حذف هذا الموظف من القائمة؟")) {
-        staff = staff.filter(s => s.id !== id);
-        renderAdminStaffTable();
+        database.ref('staff/' + id).remove();
     }
 }
 
