@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customs Workshop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div class="splash-content">
+            <img src="customs.png" alt="Customs" class="splash-logo" onerror="this.style.display='none'">
+            <h1 class="splash-title">مرحباً بك في ورشة Customs</h1>
+            <div class="loading-bar"><span></span></div>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <div id="welcome-page" class="page active welcome-screen">
+            <img src="customs.png" alt="Customs" class="top-logo" onerror="this.style.display='none'">
+            <div class="main-logo">Customs Workshop</div>
+            <div class="sub-logo">قائمة الأسعار والوظائف الرسمية | GOLDEN TOWN</div>
+            
+            <div class="main-buttons">
+                <button class="btn-main" onclick="switchPage('prices-page')">الأسعار والمنتجات</button>
+                <button class="btn-main" onclick="switchPage('staff-page')">قائمة الموظفين</button>
+                <button class="btn-main" onclick="switchPage('admin-auth-page')">لوحة التحكم</button>
+            </div>
+            <div class="footer-text">جميع الحقوق محفوظة © ورشة كاستمز</div>
+        </div>
+
+        <div id="prices-page" class="page">
+            <div class="header-section">
+                <div class="page-title">قائمة الأسعار والخدمات</div>
+                <button class="btn-back" onclick="switchPage('welcome-page')">رجوع للرئيسية</button>
+            </div>
+
+            <div class="category-title">تعديل أداء المركبة</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>اسم الخدمة / القطعة</th>
+                            <th class="txt-left">سعر العسكري / الشرطة</th>
+                            <th class="txt-left">سعر المواطن</th>
+                        </tr>
+                    </thead>
+                    <tbody id="perf-table-body"></tbody>
+                </table>
+            </div>
+
+            <div class="category-title">الإضافات والمنتجات التجميلية</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>اسم الخدمة / القطعة</th>
+                            <th class="txt-left">سعر العسكري / الشرطة</th>
+                            <th class="txt-left">سعر المواطن</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cosm-table-body"></tbody>
+                </table>
+            </div>
+
+            <div class="package-card">
+                <div style="text-align: right;">
+                    <div class="package-title">Full Tune Package</div>
+                    <div style="font-size: 13px; color: #666;">مجموع أسعار كافة قطع التعديل والخدمات المتوفرة بالموقع</div>
+                </div>
+                <div style="display: flex; gap: 40px;">
+                    <div>
+                        <div class="price-military" id="total-military" style="font-size: 24px;">0</div>
+                        <div style="font-size: 11px; color: #555; text-align: left; margin-top: 2px;">مجموع العسكري</div>
+                    </div>
+                    <div>
+                        <div class="price-civilian" id="total-civilian" style="font-size: 24px;">0</div>
+                        <div style="font-size: 11px; color: #555; text-align: left; margin-top: 2px;">مجموع المواطن</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="staff-page" class="page">
+            <div class="header-section">
+                <div class="page-title">طاقم عمل ورشة Customs</div>
+                <button class="btn-back" onclick="switchPage('welcome-page')">رجوع للرئيسية</button>
+            </div>
+            <div id="staff-categories-container"></div>
+        </div>
+
+        <div id="admin-auth-page" class="page">
+            <div class="header-section">
+                <div></div>
+                <button class="btn-back" onclick="switchPage('welcome-page')">إلغاء ورجوع</button>
+            </div>
+
+            <div class="login-box" id="login-box">
+                <h3>قفل الأمان للمسؤولين</h3>
+                <input type="password" id="admin-password" placeholder="أدخل الرقم السري للمسؤول">
+                <button onclick="checkPassword()">تحقق ودخول</button>
+                <p id="login-error" style="color: #ff4d4d; margin-top: 15px; display: none; font-size: 14px;">الرمز السري خطأ!</p>
+            </div>
+
+            <div id="admin-dashboard" style="display: none;">
+                <div class="admin-form">
+                    <h3 id="product-form-title">إضافة خدمة أو قطعة جديدة</h3>
+                    <input type="hidden" id="edit-product-id" value="">
+                    <div class="admin-inputs">
+                        <input type="text" id="new-pname" placeholder="اسم القطعة أو الخدمة">
+                        <input type="number" id="new-pmilitary" placeholder="السعر العسكري">
+                        <input type="number" id="new-pcivilian" placeholder="سعر المواطن">
+                        <select id="new-pcategory">
+                            <option value="performance">تعديل أداء المركبة</option>
+                            <option value="cosmetic">منتج/خدمة تجميلية</option>
+                            <option value="both">كلاهما (الأداء والتجميلي)</option>
+                        </select>
+                    </div>
+                    <button id="btn-submit-product" onclick="handleProductSubmit()">حفظ وتحديث المنتجات</button>
+                </div>
+
+                <div class="admin-form" style="border-color: #7a58bf;">
+                    <h3 id="staff-form-title" style="color: #7a58bf;">إضافة / تعديل موظف بالورشة</h3>
+                    <input type="hidden" id="edit-staff-id" value="">
+                    <div class="admin-inputs">
+                        <input type="text" id="staff-name" placeholder="اسم الموظف">
+                        <input type="text" id="staff-game-id" placeholder="ID الموظف بالسيرفر">
+                        <input type="text" id="staff-phone" placeholder="رقم الجوال">
+                        <select id="staff-rank">
+                            <option value="Owner">Owner - مالك الورشة</option>
+                            <option value="Co Owner">Co Owner - نائب المالك</option>
+                            <option value="General Manager">General Manager - المدير العام</option>
+                            <option value="Supervisor">Supervisor - مشرف</option>
+                            <option value="Mechanic">Mechanic - ميكانيكي</option>
+                            <option value="Trainee">Trainee - متدرب</option>
+                        </select>
+                    </div>
+                    <button id="btn-submit-staff" onclick="handleStaffSubmit()" style="background: #7a58bf;">حفظ وتحديث الموظفين</button>
+                </div>
+
+                <h4 style="color:#e5b842; margin-bottom:10px;">جدول تعديل الأسعار الحالي</h4>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>اسم الخدمة</th>
+                                <th>القسم</th>
+                                <th class="txt-left">العسكري</th>
+                                <th class="txt-left">المواطن</th>
+                                <th class="txt-center">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-products-table"></tbody>
+                    </table>
+                </div>
+
+                <h4 style="color:#7a58bf; margin-bottom:10px; margin-top:20px;">جدول إدارة شؤون الموظفين</h4>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>اسم الموظف</th>
+                                <th>الرتبة</th>
+                                <th>ID</th>
+                                <th>رقم الجوال</th>
+                                <th class="txt-center">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-staff-table"></tbody>
+                    </table>
+                </div>
+                
+                <button class="btn-logout" onclick="logoutAdmin()">تسجيل الخروج وقفل اللوحة</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
